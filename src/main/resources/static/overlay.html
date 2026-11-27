@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OBS Live Overlay Kit</title>
+  <link rel="stylesheet" href="/css/overlay.css">
+  <link rel="stylesheet" href="/css/pk-animations.css">
+  <link rel="stylesheet" href="/css/minimal-style.css">
+</head>
+<body class="overlay-body">
+  <!-- 四大挂件动态挂载根容器：仅渲染 URL ?modules=... 指定的模块 -->
+  <main id="overlay-root" class="overlay-root" aria-live="polite"></main>
+
+  <!-- WebSocket 连接状态指示器（连接成功后自动淡出，断线重连或 ?debug=true 时显示） -->
+  <aside id="ws-status-indicator" class="ws-status is-connecting" role="status" aria-live="polite">
+    <span class="ws-status__dot" aria-hidden="true"></span>
+    <span class="ws-status__text">正在连接 ws://localhost:8080/ws/overlay…</span>
+  </aside>
+
+  <!-- 本地内置 Lottie 矢量动画运行时（移除外网 CDN 依赖，提前就绪避免异步竞态） -->
+  <script src="/js/vendor/lottie.min.js"></script>
+
+  <!-- 核心 WebSocket 通信客户端与四大挂件模块（零构建原生 ES6） -->
+  <script type="module" src="/js/overlay-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OBS 直播扩展控件中心</title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="dock-body">
+  <!-- 顶部粘性状态栏 -->
+  <header class="dock-header">
+    <div class="dock-header__title">
+      <span class="dock-logo" aria-hidden="true">◆</span>
+      <h1>OBS 控件中心</h1>
+    </div>
+    <div class="dock-header__meta">
+      <span id="ws-clients-pill" class="pill pill--ws" title="当前已连接到 /ws/overlay 的 OBS 浏览器源数量">
+        <span class="pill__dot"></span>
+        <span>WS: <strong id="ws-clients-count">0</strong></span>
+      </span>
+      <button id="btn-refresh-all" class="btn btn--icon" type="button" title="刷新全部模块状态">↻</button>
+    </div>
+  </header>
+
+  <!-- 全局输出风格一键切换栏（实时 WebSocket 广播至所有未锁定 URL ?style= 的 OBS 源） -->
+  <div class="dock-style-bar" role="group" aria-label="全局输出风格切换">
+    <span class="dock-style-bar__label">输出风格</span>
+    <div class="segmented">
+      <button id="btn-style-default" class="segmented__btn is-selected" data-overlay-style="default" type="button">标准模式</button>
+      <button id="btn-style-minimal" class="segmented__btn" data-overlay-style="minimal" type="button">极简模式</button>
+    </div>
+  </div>
+
+  <!-- 紧凑标签页导航（专为 OBS 窄屏 Dock 优化，无水平滚动条） -->
+  <nav class="dock-tabs" role="tablist" aria-label="功能分区">
+    <button class="dock-tab is-active" role="tab" aria-selected="true" data-tab="timer" type="button">计时</button>
+    <button class="dock-tab" role="tab" aria-selected="false" data-tab="danmaku" type="button">弹幕</button>
+    <button class="dock-tab" role="tab" aria-selected="false" data-tab="pk" type="button">PK</button>
+    <button class="dock-tab" role="tab" aria-selected="false" data-tab="music" type="button">音乐</button>
+    <button class="dock-tab" role="tab" aria-selected="false" data-tab="debug" type="button">联调</button>
+    <button class="dock-tab" role="tab" aria-selected="false" data-tab="ai" type="button">AI</button>
+  </nav>
+
+  <main class="dock-main">
+    <!-- ==================== Tab 1: 计时器 & 时钟控制 ==================== -->
+    <section class="tab-panel is-active" data-panel="timer">
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">实时计时状态</span>
+          <span id="timer-running-badge" class="badge badge--muted">已暂停</span>
+        </div>
+        <div class="stat-hero">
+          <div id="timer-preview-digits" class="stat-hero__main">00:00:00</div>
+          <div class="stat-hero__sub">
+            时钟: <span id="timer-preview-clock">--:--:--</span> · 模式: <span id="timer-preview-mode">COUNTDOWN</span>
+          </div>
+        </div>
+        <div class="btn-row btn-row--3">
+          <button id="btn-timer-start" class="btn btn--success" type="button">▶ 开始</button>
+          <button id="btn-timer-pause" class="btn btn--warning" type="button">❚❚ 暂停</button>
+          <button id="btn-timer-reset" class="btn btn--secondary" type="button">↺ 重置</button>
+        </div>
+        <div class="btn-row btn-row--3 mt-8">
+          <button class="btn btn--ghost" data-timer-delta="-30" type="button">-30s</button>
+          <button class="btn btn--ghost" data-timer-delta="30" type="button">+30s</button>
+          <button class="btn btn--ghost" data-timer-delta="60" type="button">+60s</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">模式与初始时长</span>
+        </div>
+        <div class="btn-row btn-row--2">
+          <button id="btn-mode-countdown" class="btn btn--toggle is-selected" type="button">倒计时</button>
+          <button id="btn-mode-countup" class="btn btn--toggle" type="button">正计时</button>
+        </div>
+        <div class="form-grid form-grid--2 mt-8">
+          <label class="field">
+            <span class="field__label">分钟</span>
+            <input id="input-timer-min" class="input" type="number" min="0" max="999" value="10">
+          </label>
+          <label class="field">
+            <span class="field__label">秒数</span>
+            <input id="input-timer-sec" class="input" type="number" min="0" max="59" value="0">
+          </label>
+        </div>
+        <button id="btn-timer-set-time" class="btn btn--primary btn--block mt-8" type="button">应用目标时长</button>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">数字时钟格式</span>
+        </div>
+        <div class="switch-row">
+          <span>归零提示音</span>
+          <input id="chk-timer-sound" class="switch" type="checkbox" checked>
+        </div>
+        <label class="field mt-8">
+          <span class="field__label">时钟格式</span>
+          <select id="sel-clock-format" class="input">
+            <option value="HH:mm:ss">HH:mm:ss（24 小时 · 带秒，如 21:30:45）</option>
+            <option value="HH:mm">HH:mm（24 小时 · 不带秒，如 21:30）</option>
+            <option value="hh:mm:ss a">hh:mm:ss a（12 小时 · 带秒，如 09:30:45 PM）</option>
+            <option value="hh:mm a">hh:mm a（12 小时 · 不带秒，如 09:30 PM）</option>
+            <option value="yyyy-MM-dd HH:mm:ss">yyyy-MM-dd HH:mm:ss（完整日期时间 · 带秒）</option>
+            <option value="yyyy-MM-dd HH:mm">yyyy-MM-dd HH:mm（完整日期时间 · 不带秒）</option>
+          </select>
+        </label>
+        <label class="field mt-8">
+          <span class="field__label">时区</span>
+          <input id="input-clock-tz" class="input" type="text" value="Asia/Shanghai">
+        </label>
+        <button id="btn-clock-save" class="btn btn--primary btn--block mt-8" type="button">保存时钟配置</button>
+      </div>
+    </section>
+
+    <!-- ==================== Tab 2: 弹幕引擎控制 ==================== -->
+    <section class="tab-panel" data-panel="danmaku">
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">直播间连接</span>
+          <span id="dm-conn-badge" class="badge badge--muted">未连接</span>
+        </div>
+        <div class="form-grid form-grid--2">
+          <label class="field">
+            <span class="field__label">平台</span>
+            <select id="sel-dm-platform" class="input">
+              <option value="mock">Mock 本地</option>
+              <option value="bilibili">B 站 (bilibili)</option>
+              <option value="douyu">斗鱼 (douyu)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">房间号 Room ID</span>
+            <input id="input-dm-room" class="input" type="text" placeholder="短号或长号，如 22637261">
+          </label>
+        </div>
+
+        <label class="field mt-8">
+          <span class="field__label-row">
+            <span class="field__label">B 站浏览器 Cookie（可选）</span>
+            <span id="dm-cookie-status" class="cookie-pill">未配置</span>
+          </span>
+          <div class="inline-form">
+            <input id="input-dm-cookie" class="input" type="password" autocomplete="off"
+                   placeholder="SESSDATA=...; buvid3=...; DedeUserID=...">
+            <button id="btn-dm-cookie-toggle" class="btn btn--ghost btn--compact" type="button" title="显示/隐藏 Cookie">👁</button>
+          </div>
+          <span class="field__hint">可选：填入浏览器 Cookie（含 buvid3 / SESSDATA，非推流密钥）以解除风控与用户名脱敏，支持热更新且不落明文日志。</span>
+        </label>
+
+        <div class="btn-row btn-row--2 mt-8">
+          <button id="btn-dm-cookie-save" class="btn btn--secondary" type="button">保存凭证</button>
+          <button id="btn-dm-cookie-clear" class="btn btn--ghost" type="button">清除凭证</button>
+        </div>
+
+        <div class="btn-row btn-row--2 mt-8">
+          <button id="btn-dm-connect" class="btn btn--primary" type="button">连接 / 换房</button>
+          <button id="btn-dm-disconnect" class="btn btn--danger" type="button">断开连接</button>
+        </div>
+
+        <div id="dm-real-room-line" class="meta-line mt-8" hidden>真实房间号: --</div>
+        <div id="dm-error-box" class="alert-error mt-8" role="alert" hidden></div>
+        <div id="dm-stats-line" class="meta-line mt-8">接收 0 · 广播 0 · 拦截 0</div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">前端弹幕主题与排版</span>
+        </div>
+        <div class="form-grid form-grid--2">
+          <label class="field">
+            <span class="field__label">视觉主题</span>
+            <select id="sel-dm-theme" class="input">
+              <option value="neon">霓虹气泡</option>
+              <option value="transparent">透明背景</option>
+              <option value="minimal">极简文字</option>
+              <option value="pixel">像素风</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">展现形式</span>
+            <select id="sel-dm-mode" class="input">
+              <option value="wall">纵向弹幕墙</option>
+              <option value="scroll">横向滚动</option>
+            </select>
+          </label>
+        </div>
+        <button id="btn-dm-style-apply" class="btn btn--primary btn--block mt-8" type="button">应用到 OBS 画面</button>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">屏蔽词与等级过滤</span>
+        </div>
+        <div class="inline-form">
+          <input id="input-blocked-word" class="input" type="text" placeholder="输入屏蔽词后点击添加">
+          <button id="btn-add-blocked" class="btn btn--secondary" type="button">添加</button>
+        </div>
+        <div id="blocked-words-list" class="tag-list mt-8"></div>
+
+        <div class="switch-row mt-8">
+          <span>启用同用户防刷屏节流</span>
+          <input id="chk-dm-spam" class="switch" type="checkbox" checked>
+        </div>
+        <div class="switch-row">
+          <span>启用粉丝勋章等级筛选</span>
+          <input id="chk-dm-badge-en" class="switch" type="checkbox">
+        </div>
+        <div class="form-grid form-grid--2 mt-8">
+          <label class="field">
+            <span class="field__label">最低勋章等级</span>
+            <input id="input-dm-badge-lvl" class="input" type="number" min="0" max="100" value="0">
+          </label>
+          <label class="field">
+            <span class="field__label">礼物加减时 (秒)</span>
+            <input id="input-dm-gift-delta" class="input" type="number" min="-3600" max="3600" value="0">
+          </label>
+        </div>
+        <button id="btn-dm-filter-save" class="btn btn--primary btn--block mt-8" type="button">保存过滤与联动规则</button>
+      </div>
+    </section>
+
+    <!-- ==================== Tab 3: 互动 PK 控制 ==================== -->
+    <section class="tab-panel" data-panel="pk">
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">实时 PK 比分</span>
+          <span id="pk-state-badge" class="badge badge--info">State 3</span>
+        </div>
+        <div class="pk-mini-score">
+          <div class="pk-mini-side pk-mini-side--a">
+            <span id="pk-preview-kwa">A</span>
+            <strong id="pk-preview-cnta">0</strong>
+          </div>
+          <span class="pk-mini-vs">VS</span>
+          <div class="pk-mini-side pk-mini-side--b">
+            <span id="pk-preview-kwb">B</span>
+            <strong id="pk-preview-cntb">0</strong>
+          </div>
+        </div>
+        <div class="btn-row btn-row--2 mt-8">
+          <button id="btn-pk-reset" class="btn btn--warning" type="button">↺ 重置比分</button>
+          <button id="btn-pk-stop" class="btn btn--danger" type="button">■ 停止 PK</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">关键词与判定阈值</span>
+        </div>
+        <div class="form-grid form-grid--2">
+          <label class="field">
+            <span class="field__label">关键词 A</span>
+            <input id="input-pk-kwa" class="input" type="text" value="A">
+          </label>
+          <label class="field">
+            <span class="field__label">关键词 B</span>
+            <input id="input-pk-kwb" class="input" type="text" value="B">
+          </label>
+        </div>
+        <div class="form-grid form-grid--2 mt-8">
+          <label class="field">
+            <span class="field__label">大胜阈值 (High)</span>
+            <input id="input-pk-high" class="input" type="number" min="1" value="10">
+          </label>
+          <label class="field">
+            <span class="field__label">平局阈值 (Low)</span>
+            <input id="input-pk-low" class="input" type="number" min="0" value="2">
+          </label>
+        </div>
+        <div class="form-grid form-grid--2 mt-8">
+          <label class="field">
+            <span class="field__label">统计模式</span>
+            <select id="sel-pk-mode" class="input">
+              <option value="WINDOW">滑动窗口 (WINDOW)</option>
+              <option value="CUMULATIVE">全场累计 (CUMULATIVE)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">统计窗口 (秒)</span>
+            <input id="input-pk-window" class="input" type="number" min="0" value="30">
+          </label>
+        </div>
+        <button id="btn-pk-save" class="btn btn--primary btn--block mt-8" type="button">保存并启动 PK</button>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">前端动画渲染模式</span>
+          <span id="pk-assets-badge" class="badge badge--muted">待扫描</span>
+        </div>
+        <div class="form-grid form-grid--2">
+          <label class="field">
+            <span class="field__label">动画适配器</span>
+            <select id="sel-pk-anim" class="input">
+              <option value="css">CSS Class / Keyframe</option>
+              <option value="lottie">Lottie 矢量动画</option>
+              <option value="frames">GIF / PNG 序列帧</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">序列帧 FPS</span>
+            <input id="input-pk-fps" class="input" type="number" min="1" max="60" value="12">
+          </label>
+        </div>
+
+        <div class="form-grid form-grid--2 mt-8">
+          <label class="field">
+            <span class="field__label">数据统计形式</span>
+            <select id="sel-pk-stats-mode" class="input">
+              <option value="bar">进度条模式</option>
+              <option value="text">纯文本数据统计</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">全屏画面适配</span>
+            <select id="sel-pk-stage-fit" class="input">
+              <option value="cover">铺满全屏 (cover)</option>
+              <option value="contain">等比完整 (contain)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="btn-row btn-row--2 mt-8">
+          <button id="btn-pk-scan" class="btn btn--secondary" type="button">↻ 重新扫描 assets/pk/</button>
+          <button id="btn-pk-autofill" class="btn btn--ghost" type="button">自动匹配 S1~S5</button>
+        </div>
+
+        <div id="pk-assets-summary" class="meta-line mt-8">Lottie: 0 · 序列帧/GIF 组: 0</div>
+        <div id="pk-assets-warnings" class="alert-warn mt-8" hidden></div>
+
+        <!-- State 1~5 资源选择与单状态预览（仅在 Lottie / 序列帧模式下展开） -->
+        <div id="pk-state-mapping" class="pk-mapping mt-8" hidden></div>
+
+        <!-- 内嵌实时预览舞台与加载报错诊断区 -->
+        <div id="pk-preview-wrap" class="pk-preview-box mt-8" hidden>
+          <div class="pk-preview-box__head">
+            <span id="pk-preview-caption" class="meta-line">素材预览</span>
+            <button id="btn-pk-preview-close" class="btn btn--ghost btn--compact" type="button">关闭</button>
+          </div>
+          <div id="pk-preview-stage" class="pk-preview-box__stage"></div>
+        </div>
+        <div id="pk-anim-error" class="alert-error mt-8" role="alert" hidden></div>
+
+        <button id="btn-pk-anim-apply" class="btn btn--primary btn--block mt-8" type="button">保存并同步前端动画</button>
+      </div>
+
+      <!-- 下拉窗口：自定义用户投票后显示用户名 + 多种自定义信息 -->
+      <details id="pk-vote-dropdown" class="card pk-dropdown" open>
+        <summary class="pk-dropdown__summary">
+          <span class="card__title">用户投票播报自定义</span>
+          <span id="pk-vote-en-badge" class="badge badge--success">已开启</span>
+        </summary>
+        <div class="pk-dropdown__body">
+          <div class="switch-row">
+            <span>启用用户投票实时播报</span>
+            <input id="chk-pk-vote-en" class="switch" type="checkbox" checked>
+          </div>
+
+          <label class="field mt-8">
+            <span class="field__label">播报预设样式</span>
+            <select id="sel-pk-vote-preset" class="input">
+              <option value="standard">标准应援（用户名 + 关键词 + 自定义文案）</option>
+              <option value="hype">高燃助力（用户名 + 关键词 + 票数 + 阵营总票）</option>
+              <option value="badge">粉丝勋章（粉丝牌 + 用户名 + 关键词 + 自定义文案）</option>
+              <option value="quote">弹幕原文（用户名 + 弹幕内容 + 关键词 + 占比）</option>
+              <option value="minimal">极简纯文字（用户名 +1 关键词）</option>
+              <option value="custom">自由自定义模板</option>
+            </select>
+          </label>
+
+          <div class="field mt-8">
+            <span class="field__label">点击追加信息变量到模板</span>
+            <div class="token-chips">
+              <button class="token-chip" data-insert-token="{username}" type="button">+用户名</button>
+              <button class="token-chip" data-insert-token="{keyword}" type="button">+关键词</button>
+              <button class="token-chip" data-insert-token="+{hits}票" type="button">+本次票数</button>
+              <button class="token-chip" data-insert-token="当前{sideCount}票" type="button">+阵营总票</button>
+              <button class="token-chip" data-insert-token="({sideRatio})" type="button">+阵营占比</button>
+              <button class="token-chip" data-insert-token="[{badge}]" type="button">+粉丝牌</button>
+              <button class="token-chip" data-insert-token="「{content}」" type="button">+弹幕原文</button>
+              <button class="token-chip" data-insert-token="{sideText}" type="button">+阵营文案</button>
+              <button class="token-chip" data-insert-token="{customText}" type="button">+全局文案</button>
+            </div>
+          </div>
+
+          <label class="field mt-8">
+            <span class="field__label">播报文本模板</span>
+            <input id="input-pk-vote-template" class="input" type="text"
+                   value="{username} 投给了 {keyword}！{sideText} {customText}">
+          </label>
+
+          <label class="field mt-8">
+            <span class="field__label">全局自定义附加信息 ({customText})</span>
+            <input id="input-pk-vote-custom" class="input" type="text" placeholder="如：感谢老板应援！">
+          </label>
+
+          <div class="form-grid form-grid--2 mt-8">
+            <label class="field">
+              <span class="field__label">A 队专属文案 ({sideText})</span>
+              <input id="input-pk-vote-text-a" class="input" type="text" placeholder="如：蓝方冲锋！">
+            </label>
+            <label class="field">
+              <span class="field__label">B 队专属文案 ({sideText})</span>
+              <input id="input-pk-vote-text-b" class="input" type="text" placeholder="如：红方反击！">
+            </label>
+          </div>
+
+          <div class="form-grid form-grid--3 mt-8">
+            <label class="field">
+              <span class="field__label">显示位置</span>
+              <select id="sel-pk-vote-pos" class="input">
+                <option value="bottom-center">底部居中</option>
+                <option value="bottom-left">左下角</option>
+                <option value="bottom-right">右下角</option>
+                <option value="top-center">顶部居中</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field__label">最多条数</span>
+              <input id="input-pk-vote-max" class="input" type="number" min="1" max="8" value="3">
+            </label>
+            <label class="field">
+              <span class="field__label">停留(秒)</span>
+              <input id="input-pk-vote-sec" class="input" type="number" min="1" max="20" step="0.5" value="4.5">
+            </label>
+          </div>
+
+          <div class="vote-preview-box mt-8">
+            <span class="field__label">实时效果预览（示例观众：主播小迷弟）</span>
+            <div id="pk-vote-preview" class="vote-preview-box__text">主播小迷弟 投给了 A！</div>
+          </div>
+
+          <div class="btn-row btn-row--2 mt-8">
+            <button id="btn-pk-vote-save" class="btn btn--primary" type="button">保存并同步播报</button>
+            <button id="btn-pk-vote-test" class="btn btn--secondary" type="button">发送测试投票</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ==================== Tab 4: 网易云音乐监听控制 ==================== -->
+    <section class="tab-panel" data-panel="music">
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">当前播放状态</span>
+          <span id="music-playing-badge" class="badge badge--muted">未播放</span>
+        </div>
+        <div class="music-mini">
+          <div id="music-preview-song" class="music-mini__song">暂无播放歌曲</div>
+          <div id="music-preview-artist" class="music-mini__artist">--</div>
+          <div id="music-preview-lyric" class="music-mini__lyric"></div>
+        </div>
+        <div class="btn-row btn-row--2 mt-8">
+          <button id="btn-music-poll" class="btn btn--secondary" type="button">↻ 立即同步</button>
+          <button id="btn-music-clear-cache" class="btn btn--ghost" type="button">清空缓存</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">监听模式与歌词设置</span>
+        </div>
+        <div class="btn-row btn-row--2">
+          <button id="btn-music-mode-a" class="btn btn--toggle is-selected" type="button">模式 A (窗口)</button>
+          <button id="btn-music-mode-b" class="btn btn--toggle" type="button">模式 B (API)</button>
+        </div>
+        <label class="field mt-8">
+          <span class="field__label">本地 API 地址（模式 B）</span>
+          <input id="input-music-url" class="input" type="text" value="http://localhost:3000">
+        </label>
+        <div class="switch-row mt-8">
+          <span>开启歌词实时滚动显示</span>
+          <input id="chk-music-lyrics" class="switch" type="checkbox">
+        </div>
+        <button id="btn-music-save" class="btn btn--primary btn--block mt-8" type="button">保存音乐监听配置</button>
+      </div>
+    </section>
+
+    <!-- ==================== Tab 5: 本地联调与模拟测试面板 ==================== -->
+    <section class="tab-panel" data-panel="debug">
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">WebSocket 与 OBS 预览地址</span>
+          <span id="debug-ws-badge" class="badge badge--info">在线 0</span>
+        </div>
+        <div class="url-list">
+          <button class="url-chip" data-copy-url="/overlay.html?modules=all" type="button">复制全功能 Overlay</button>
+          <button class="url-chip" data-copy-url="/overlay.html?modules=all&style=minimal" type="button">复制极简全功能 URL</button>
+          <button class="url-chip" data-copy-url="/overlay.html?modules=timer" type="button">复制计时器 URL</button>
+          <button class="url-chip" data-copy-url="/overlay.html?modules=danmaku" type="button">复制弹幕墙 URL</button>
+          <button class="url-chip" data-copy-url="/overlay.html?modules=pk" type="button">复制 PK 挂件 URL</button>
+          <button class="url-chip" data-copy-url="/overlay.html?modules=music" type="button">复制音乐卡片 URL</button>
+          <a class="url-chip url-chip--link" href="/overlay.html?modules=all&debug=true" target="_blank" rel="noopener">预览标准版 ↗</a>
+          <a class="url-chip url-chip--link" href="/overlay.html?modules=all&style=minimal&debug=true" target="_blank" rel="noopener">预览极简版 ↗</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">模拟弹幕 &amp; 礼物测试</span>
+        </div>
+        <div class="inline-form">
+          <input id="input-mock-content" class="input" type="text" placeholder="自定义弹幕内容（可选）" value="666 这一波操作太强了！">
+        </div>
+        <div class="btn-row btn-row--2 mt-8">
+          <button id="btn-mock-normal" class="btn btn--primary" type="button">发送普通弹幕</button>
+          <button id="btn-mock-gift" class="btn btn--warning" type="button">★ 发送礼物弹幕</button>
+        </div>
+        <div class="btn-row btn-row--2 mt-8">
+          <button id="btn-mock-high-badge" class="btn btn--secondary" type="button">发送高能勋章</button>
+          <button id="btn-mock-stream" class="btn btn--ghost" type="button">开启自动弹幕流</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">手动切换 PK State 1～5</span>
+        </div>
+        <div class="state-grid">
+          <button class="btn btn--state state-btn-1" data-pk-state="1" type="button">S1<small>A大胜</small></button>
+          <button class="btn btn--state state-btn-2" data-pk-state="2" type="button">S2<small>A领先</small></button>
+          <button class="btn btn--state state-btn-3" data-pk-state="3" type="button">S3<small>平局</small></button>
+          <button class="btn btn--state state-btn-4" data-pk-state="4" type="button">S4<small>B领先</small></button>
+          <button class="btn btn--state state-btn-5" data-pk-state="5" type="button">S5<small>B大胜</small></button>
+        </div>
+        <div class="btn-row btn-row--2 mt-8">
+          <button id="btn-pk-hit-a" class="btn btn--ghost" type="button">+1 弹幕投给 A</button>
+          <button id="btn-pk-hit-b" class="btn btn--ghost" type="button">+1 弹幕投给 B</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <span class="card__title">推送模拟歌曲信息</span>
+        </div>
+        <div class="form-grid form-grid--2">
+          <label class="field">
+            <span class="field__label">歌名</span>
+            <input id="input-mock-song" class="input" type="text" value="海阔天空">
+          </label>
+          <label class="field">
+            <span class="field__label">歌手</span>
+            <input id="input-mock-artist" class="input" type="text" value="Beyond">
+          </label>
+        </div>
+        <label class="field mt-8">
+          <span class="field__label">歌词（支持纯文本或 LRC）</span>
+          <input id="input-mock-lyric" class="input" type="text" value="原谅我这一生不羁放纵爱自由">
+        </label>
+        <div class="btn-row btn-row--2 mt-8">
+          <button id="btn-mock-music-play" class="btn btn--success" type="button">▶ 推送播放中</button>
+          <button id="btn-mock-music-pause" class="btn btn--secondary" type="button">❚❚ 推送暂停态</button>
+        </div>
+        <button id="btn-mock-music-next" class="btn btn--ghost btn--block mt-8" type="button">⏭ 切换另一首演示切歌动效</button>
+      </div>
+    </section>
+
+    <!-- ==================== Tab 6: AI 助手（可选独立服务嵌入） ==================== -->
+    <section class="tab-panel" data-panel="ai">
+      <div class="card ai-embed-card">
+        <div class="card__head">
+          <span class="card__title">AI 智能操控副驾驶</span>
+          <a id="link-ai-open" class="url-chip url-chip--link ai-open-link" href="http://localhost:3001" target="_blank" rel="noopener">新窗口 ↗</a>
+        </div>
+        <div class="inline-form">
+          <input id="input-ai-url" class="input" type="url" value="http://localhost:3001" placeholder="http://localhost:3001" aria-label="AI 助手服务地址">
+          <button id="btn-ai-load" class="btn btn--primary btn--compact" type="button">加载</button>
+        </div>
+        <div class="meta-line mt-8">可选服务：在 ai-assistant/ 运行 npm run dev 启动，不影响 Java 端独立使用。</div>
+        <iframe id="ai-assistant-iframe" class="ai-embed-frame mt-8" title="OBS AI 操控副驾驶" allow="clipboard-read; clipboard-write"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/vendor/lottie.min.js"></script>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

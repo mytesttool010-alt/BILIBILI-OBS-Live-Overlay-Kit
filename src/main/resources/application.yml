@@ -1,0 +1,42 @@
+server:
+  port: 8080
+
+overlay:
+  timer:
+    mode: COUNTDOWN
+    initial-seconds: 0
+    time-zone: Asia/Shanghai
+    format: HH:mm:ss
+  danmaku:
+    platform: mock
+    room-id: ""
+    # 可选：B 站浏览器 Cookie（含 buvid3 / SESSDATA，非推流密钥），用于解除风控与用户名脱敏
+    cookie: ""
+    douyu-host: danmuproxy.douyu.com
+    douyu-port: 8601
+    auto-connect: false
+    blocked-words: []
+    filter-spam: true
+    spam-window-millis: 5000
+    spam-max-messages: 3
+    minimum-badge-enabled: false
+    minimum-badge-level: 0
+    reconnect-initial-delay-millis: 2000
+    reconnect-max-delay-millis: 60000
+    pk-forwarding-enabled: true
+    timer-linkage-enabled: true
+    gift-timer-delta-seconds: 0
+    keyword-timer-rules: {}
+  pk:
+    keyword-a: A
+    keyword-b: B
+    mode: WINDOW
+    window-seconds: 30
+    threshold-high: 10
+    threshold-low: 2
+  music:
+    # A: Windows window-title listener; B: local HTTP API/proxy listener.
+    listener-mode: A
+    local-api-url: http://localhost:3000
+    lyrics-enabled: false
+    poll-interval-millis: 1000

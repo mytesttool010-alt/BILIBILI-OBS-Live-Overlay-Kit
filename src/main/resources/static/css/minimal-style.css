@@ -1,0 +1,525 @@
+/* ============================================================================
+ * OBS Live Overlay Kit — 极简输出模式（Minimal Style）
+ *
+ * 通过根节点 .is-minimal / [data-style="minimal"] 激活，完全不影响原有默认风格。
+ * 设计原则：去装饰、纯排版、高级克制、全等宽数字防抖动、双层柔和轻阴影保证任意画面可读性。
+ * ============================================================================ */
+
+:root {
+  --font-minimal: "Inter", "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --minimal-shadow: 0 1px 2px rgba(0, 0, 0, 0.78), 0 2px 10px rgba(0, 0, 0, 0.36);
+  --minimal-shadow-strong: 0 1px 3px rgba(0, 0, 0, 0.85), 0 4px 16px rgba(0, 0, 0, 0.42);
+}
+
+.overlay-root.is-minimal,
+.overlay-root[data-style="minimal"] {
+  font-family: var(--font-minimal);
+}
+
+/* 所有数字元素统一启用等宽数字，避免时间与比分跳动时水平抖动 */
+.overlay-root.is-minimal .timer-card__digits,
+.overlay-root.is-minimal .timer-card__clock,
+.overlay-root.is-minimal .pk-side__count,
+.overlay-root.is-minimal .pk-side__ratio,
+.overlay-root.is-minimal .music-card__times,
+.overlay-root[data-style="minimal"] .timer-card__digits,
+.overlay-root[data-style="minimal"] .timer-card__clock,
+.overlay-root[data-style="minimal"] .pk-side__count,
+.overlay-root[data-style="minimal"] .pk-side__ratio,
+.overlay-root[data-style="minimal"] .music-card__times {
+  font-family: var(--font-minimal);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* ============================================================================
+ * 1. 计时器（Timer）极简形态
+ *    去除外层卡片、边框与状态胶囊，仅保留大号清晰等宽主计时数字 + 精致细体小号系统时间
+ * ============================================================================ */
+
+.overlay-root.is-minimal .timer-card,
+.overlay-root[data-style="minimal"] .timer-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: auto;
+  padding: 4px 6px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.overlay-root.is-minimal .timer-card__digits,
+.overlay-root[data-style="minimal"] .timer-card__digits {
+  order: 1;
+  font-size: clamp(44px, 4.8vw, 64px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: var(--minimal-shadow-strong);
+}
+
+.overlay-root.is-minimal .timer-card__header,
+.overlay-root[data-style="minimal"] .timer-card__header {
+  order: 2;
+  margin-bottom: 0;
+  gap: 0;
+}
+
+.overlay-root.is-minimal .timer-card__clock,
+.overlay-root[data-style="minimal"] .timer-card__clock {
+  font-size: 13px;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: var(--minimal-shadow);
+}
+
+.overlay-root.is-minimal .timer-card__clock-dot,
+.overlay-root.is-minimal .timer-card__badge,
+.overlay-root.is-minimal .timer-card__footer,
+.overlay-root[data-style="minimal"] .timer-card__clock-dot,
+.overlay-root[data-style="minimal"] .timer-card__badge,
+.overlay-root[data-style="minimal"] .timer-card__footer {
+  display: none;
+}
+
+.overlay-root.is-minimal .timer-card.is-warning,
+.overlay-root[data-style="minimal"] .timer-card.is-warning {
+  box-shadow: none;
+}
+
+.overlay-root.is-minimal .timer-card.is-warning .timer-card__digits,
+.overlay-root[data-style="minimal"] .timer-card.is-warning .timer-card__digits {
+  color: #fde68a;
+  text-shadow: var(--minimal-shadow-strong);
+}
+
+.overlay-root.is-minimal .timer-card.is-ended,
+.overlay-root[data-style="minimal"] .timer-card.is-ended {
+  background: transparent;
+  box-shadow: none;
+  animation: minimalTimerEndPulse 0.9s ease-in-out 6;
+}
+
+.overlay-root.is-minimal .timer-card.is-ended .timer-card__digits,
+.overlay-root[data-style="minimal"] .timer-card.is-ended .timer-card__digits {
+  color: #fda4af;
+  text-shadow: var(--minimal-shadow-strong);
+}
+
+.overlay-root.is-minimal .timer-card__alert-banner,
+.overlay-root[data-style="minimal"] .timer-card__alert-banner {
+  order: 3;
+  margin-top: 2px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fda4af;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-shadow: var(--minimal-shadow);
+}
+
+@keyframes minimalTimerEndPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.48; }
+}
+
+/* ============================================================================
+ * 2. 弹幕（Danmaku）极简形态
+ *    去除气泡背景、边框与冗余图标，仅保留干净文字流（小号轻量化粉丝牌 + 半粗体用户名 + 清晰正文）
+ * ============================================================================ */
+
+.overlay-root.is-minimal .danmaku-stage,
+.overlay-root[data-style="minimal"] .danmaku-stage {
+  gap: 6px;
+  padding: 6px 4px;
+}
+
+.overlay-root.is-minimal .danmaku-stage .danmaku-item,
+.overlay-root[data-style="minimal"] .danmaku-stage .danmaku-item {
+  font-family: var(--font-minimal);
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 2px 4px !important;
+  gap: 0;
+  line-height: 1.48;
+  text-shadow: var(--minimal-shadow);
+}
+
+.overlay-root.is-minimal .danmaku-item__avatar,
+.overlay-root.is-minimal .danmaku-item__gift-tag,
+.overlay-root[data-style="minimal"] .danmaku-item__avatar,
+.overlay-root[data-style="minimal"] .danmaku-item__gift-tag {
+  display: none !important;
+}
+
+.overlay-root.is-minimal .danmaku-item__body,
+.overlay-root[data-style="minimal"] .danmaku-item__body {
+  display: inline;
+}
+
+.overlay-root.is-minimal .danmaku-item__meta,
+.overlay-root[data-style="minimal"] .danmaku-item__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 7px 0 0;
+  vertical-align: baseline;
+}
+
+.overlay-root.is-minimal .danmaku-item__badge,
+.overlay-root[data-style="minimal"] .danmaku-item__badge {
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: none;
+}
+
+.overlay-root.is-minimal .danmaku-item__badge-lvl,
+.overlay-root[data-style="minimal"] .danmaku-item__badge-lvl {
+  padding: 0 0 0 2px;
+  background: transparent;
+  font-family: var(--font-minimal);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.overlay-root.is-minimal .danmaku-item__user,
+.overlay-root[data-style="minimal"] .danmaku-item__user {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.overlay-root.is-minimal .danmaku-item__content,
+.overlay-root[data-style="minimal"] .danmaku-item__content {
+  display: inline;
+  font-size: 15px;
+  font-weight: 400;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+}
+
+/* 高等级勋章：克制的淡紫/冰蓝字体微高亮，不加厚重气泡 */
+.overlay-root.is-minimal .danmaku-item.is-high-badge .danmaku-item__user,
+.overlay-root[data-style="minimal"] .danmaku-item.is-high-badge .danmaku-item__user {
+  color: #ddd6fe;
+}
+
+.overlay-root.is-minimal .danmaku-item.is-high-badge .danmaku-item__badge,
+.overlay-root[data-style="minimal"] .danmaku-item.is-high-badge .danmaku-item__badge {
+  background: rgba(167, 139, 250, 0.26);
+  border-color: rgba(221, 214, 254, 0.45);
+}
+
+/* 礼物弹幕：去除粗框和流光遮罩，保留克制暖金高亮色与 2px 左侧极细引导线 */
+.overlay-root.is-minimal .danmaku-item.is-gift,
+.overlay-root[data-style="minimal"] .danmaku-item.is-gift {
+  border-left: 2px solid rgba(251, 191, 36, 0.9) !important;
+  padding-left: 8px !important;
+  animation: danmakuWallEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.overlay-root.is-minimal .danmaku-item.is-gift::after,
+.overlay-root[data-style="minimal"] .danmaku-item.is-gift::after {
+  display: none !important;
+}
+
+.overlay-root.is-minimal .danmaku-item.is-gift .danmaku-item__user,
+.overlay-root[data-style="minimal"] .danmaku-item.is-gift .danmaku-item__user {
+  color: #fde68a;
+}
+
+.overlay-root.is-minimal .danmaku-item.is-gift .danmaku-item__content,
+.overlay-root[data-style="minimal"] .danmaku-item.is-gift .danmaku-item__content {
+  color: #fef3c7;
+  font-weight: 500;
+}
+
+.overlay-root.is-minimal .danmaku-stage.mode-scroll .danmaku-item.is-gift,
+.overlay-root[data-style="minimal"] .danmaku-stage.mode-scroll .danmaku-item.is-gift {
+  border-left: none !important;
+  padding-left: 4px !important;
+  animation: danmakuScrollAcross var(--scroll-duration, 10s) linear forwards;
+}
+
+/* ============================================================================
+ * 3. 互动 PK（PK）极简形态
+ *    全屏无框透明五档动画舞台 + 底部去底板极简统计（5px 极细进度条或纯文本统计）+ 极简投票播报
+ * ============================================================================ */
+
+.overlay-root.is-minimal .pk-widget,
+.overlay-root[data-style="minimal"] .pk-widget {
+  --pk-tilt: 0deg;
+  --pk-glow: transparent;
+}
+
+/* CSS 模式下隐藏球体舞台，仅保留干净文字比分与极细进度条/纯文本统计 */
+.overlay-root.is-minimal .pk-widget[data-anim-mode="css"] .pk-widget__stage,
+.overlay-root[data-style="minimal"] .pk-widget[data-anim-mode="css"] .pk-widget__stage {
+  display: none;
+}
+
+/* Lottie / 序列帧模式下保留全屏无框透明动画舞台 */
+.overlay-root.is-minimal .pk-widget[data-anim-mode="lottie"] .pk-widget__stage,
+.overlay-root.is-minimal .pk-widget[data-anim-mode="frames"] .pk-widget__stage,
+.overlay-root[data-style="minimal"] .pk-widget[data-anim-mode="lottie"] .pk-widget__stage,
+.overlay-root[data-style="minimal"] .pk-widget[data-anim-mode="frames"] .pk-widget__stage {
+  background: transparent;
+  border: none;
+}
+
+.overlay-root.is-minimal .pk-widget__status-pill,
+.overlay-root[data-style="minimal"] .pk-widget__status-pill {
+  display: none;
+}
+
+.overlay-root.is-minimal .pk-widget__hud,
+.overlay-root[data-style="minimal"] .pk-widget__hud {
+  padding: 6px 8px;
+  border-radius: 0;
+  background: transparent !important;
+  border: none !important;
+  backdrop-filter: none;
+  box-shadow: none !important;
+}
+
+.overlay-root.is-minimal .pk-text-stats__num,
+.overlay-root.is-minimal .pk-text-stats__pct,
+.overlay-root.is-minimal .pk-text-stats__primary,
+.overlay-root.is-minimal .pk-text-stats__secondary,
+.overlay-root[data-style="minimal"] .pk-text-stats__num,
+.overlay-root[data-style="minimal"] .pk-text-stats__pct,
+.overlay-root[data-style="minimal"] .pk-text-stats__primary,
+.overlay-root[data-style="minimal"] .pk-text-stats__secondary {
+  font-family: var(--font-minimal);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  text-shadow: var(--minimal-shadow-strong);
+}
+
+.overlay-root.is-minimal .pk-vote-toast,
+.overlay-root[data-style="minimal"] .pk-vote-toast {
+  padding: 2px 6px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  font-family: var(--font-minimal);
+  font-size: 14px;
+  text-shadow: var(--minimal-shadow);
+}
+
+.overlay-root.is-minimal .pk-vote-toast.is-side-a,
+.overlay-root[data-style="minimal"] .pk-vote-toast.is-side-a {
+  border-left: 2px solid rgba(56, 189, 248, 0.85);
+  padding-left: 8px;
+}
+
+.overlay-root.is-minimal .pk-vote-toast.is-side-b,
+.overlay-root[data-style="minimal"] .pk-vote-toast.is-side-b {
+  border-left: 2px solid rgba(244, 63, 94, 0.85);
+  padding-left: 8px;
+}
+
+.overlay-root.is-minimal .pk-widget__scoreboard,
+.overlay-root[data-style="minimal"] .pk-widget__scoreboard {
+  margin-bottom: 7px;
+  text-shadow: var(--minimal-shadow);
+}
+
+.overlay-root.is-minimal .pk-side__name,
+.overlay-root[data-style="minimal"] .pk-side__name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.overlay-root.is-minimal .pk-side--a .pk-side__name,
+.overlay-root[data-style="minimal"] .pk-side--a .pk-side__name {
+  color: #7dd3fc;
+}
+
+.overlay-root.is-minimal .pk-side--b .pk-side__name,
+.overlay-root[data-style="minimal"] .pk-side--b .pk-side__name {
+  color: #fda4af;
+}
+
+.overlay-root.is-minimal .pk-side__count,
+.overlay-root[data-style="minimal"] .pk-side__count {
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: var(--minimal-shadow-strong);
+}
+
+.overlay-root.is-minimal .pk-side__ratio,
+.overlay-root[data-style="minimal"] .pk-side__ratio {
+  font-size: 12px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.overlay-root.is-minimal .pk-bar-wrap,
+.overlay-root[data-style="minimal"] .pk-bar-wrap {
+  padding: 0;
+  transform: none;
+}
+
+.overlay-root.is-minimal .pk-bar,
+.overlay-root[data-style="minimal"] .pk-bar {
+  height: 5px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.overlay-root.is-minimal .pk-bar__fill--a,
+.overlay-root[data-style="minimal"] .pk-bar__fill--a {
+  background: #38bdf8;
+  box-shadow: none;
+}
+
+.overlay-root.is-minimal .pk-bar__fill--b,
+.overlay-root[data-style="minimal"] .pk-bar__fill--b {
+  background: #fb7185;
+  box-shadow: none;
+}
+
+.overlay-root.is-minimal .pk-bar__spark,
+.overlay-root[data-style="minimal"] .pk-bar__spark {
+  display: none;
+}
+
+/* ============================================================================
+ * 4. 网易云音乐（Music）极简形态
+ *    去除大卡片与唱片旋转外框：小尺寸圆角封面 + 精致主歌名 + 低透明度细体歌手 + 2px 极细进度线 + 单行极简歌词
+ * ============================================================================ */
+
+.overlay-root.is-minimal .music-card,
+.overlay-root[data-style="minimal"] .music-card {
+  gap: 12px;
+  width: min(340px, 90vw);
+  padding: 4px 6px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.overlay-root.is-minimal .music-card__disc-wrap,
+.overlay-root[data-style="minimal"] .music-card__disc-wrap {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+}
+
+.overlay-root.is-minimal .music-card__vinyl,
+.overlay-root[data-style="minimal"] .music-card__vinyl {
+  width: 46px;
+  height: 46px;
+  border-radius: 7px;
+  background: transparent;
+  border: none;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+  animation: none !important;
+}
+
+.overlay-root.is-minimal .music-card__cover,
+.overlay-root.is-minimal .music-card__cover-fallback,
+.overlay-root[data-style="minimal"] .music-card__cover,
+.overlay-root[data-style="minimal"] .music-card__cover-fallback {
+  width: 46px;
+  height: 46px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.overlay-root.is-minimal .music-card__spindle,
+.overlay-root.is-minimal .music-card__arm,
+.overlay-root.is-minimal .music-card__eq,
+.overlay-root[data-style="minimal"] .music-card__spindle,
+.overlay-root[data-style="minimal"] .music-card__arm,
+.overlay-root[data-style="minimal"] .music-card__eq {
+  display: none;
+}
+
+.overlay-root.is-minimal .music-card__song,
+.overlay-root[data-style="minimal"] .music-card__song {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  text-shadow: var(--minimal-shadow);
+}
+
+.overlay-root.is-minimal .music-card__artist,
+.overlay-root[data-style="minimal"] .music-card__artist {
+  margin-top: 1px;
+  font-size: 12px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.64);
+  text-shadow: var(--minimal-shadow);
+}
+
+.overlay-root.is-minimal .music-card__progress-wrap,
+.overlay-root[data-style="minimal"] .music-card__progress-wrap {
+  margin-top: 7px;
+}
+
+.overlay-root.is-minimal .music-card__progress-track,
+.overlay-root[data-style="minimal"] .music-card__progress-track {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.overlay-root.is-minimal .music-card__progress-fill,
+.overlay-root[data-style="minimal"] .music-card__progress-fill {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.overlay-root.is-minimal .music-card__times,
+.overlay-root[data-style="minimal"] .music-card__times {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.62);
+  text-shadow: var(--minimal-shadow);
+}
+
+.overlay-root.is-minimal .music-card__lyric-box,
+.overlay-root[data-style="minimal"] .music-card__lyric-box {
+  margin-top: 4px;
+  padding-top: 0;
+  border-top: none;
+  height: 18px;
+}
+
+.overlay-root.is-minimal .music-card__lyric-text,
+.overlay-root[data-style="minimal"] .music-card__lyric-text {
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.8);
+  text-shadow: var(--minimal-shadow);
+}
