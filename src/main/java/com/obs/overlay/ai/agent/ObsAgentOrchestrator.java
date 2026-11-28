@@ -35,7 +35,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * 纯 Java 流式 Tool-Calling 智能体编排核心（替代原 {@code @earendil-works/pi-agent-core} + {@code obs-agent.ts}）。
+ * 纯 Java 流式 Tool-Calling 智能体编排核心（基于 LangChain4j）。
  *
  * <p>完整驱动：动态 System Prompt + Skills 注入 → 流式 Token 输出 → 多轮 Tool Calling →
  * {@link ToolApprovalCoordinator} 风险分级审批拦截（高风险即刻暂停并推送审批卡片）→ 最终中文总结。
@@ -74,7 +74,6 @@ public class ObsAgentOrchestrator {
             UserModelConfigInput modelConfig,
             String userMessage,
             List<ChatTurnMessage> history,
-            Collection<String> enabledSkillIds,
             Collection<String> disabledSkillIds
     ) {
     }
@@ -134,7 +133,6 @@ public class ObsAgentOrchestrator {
                                       StreamingChatLanguageModel streamingModel,
                                       AgentEventListener listener) {
         String systemPrompt = buildSystemPrompt(
-                request.enabledSkillIds(),
                 request.disabledSkillIds(),
                 request.customSystemPrompt()
         );
@@ -262,11 +260,10 @@ public class ObsAgentOrchestrator {
         listener.onDone(threadId, false, null);
     }
 
-    public String buildSystemPrompt(Collection<String> enabledSkillIds,
-                                    Collection<String> disabledSkillIds,
+    public String buildSystemPrompt(Collection<String> disabledSkillIds,
                                     String customSystemPrompt) {
         StringBuilder sb = new StringBuilder(BASE_SYSTEM_PROMPT.trim());
-        String skillsSection = skillRegistryService.buildSystemPromptSection(enabledSkillIds, disabledSkillIds, false);
+        String skillsSection = skillRegistryService.buildSystemPromptSection(disabledSkillIds, false);
         if (!skillsSection.isBlank()) {
             sb.append("\n\n").append(skillsSection);
         }

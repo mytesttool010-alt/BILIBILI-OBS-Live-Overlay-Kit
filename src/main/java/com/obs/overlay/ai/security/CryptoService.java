@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * AES-256-GCM 密钥加解密与脱敏服务。
  *
  * <p>加密输出标准格式为 {@code v1:<iv_base64>:<tag_base64>:<ciphertext_base64>}
- * （12 字节随机 IV + 16 字节 GCM AuthTag），同时在解密阶段向下兼容历史 TypeScript 版本的
+ * （12 字节随机 IV + 16 字节 GCM AuthTag），同时在解密阶段向下兼容历史十六进制
  * {@code enc:v1:<iv_hex>:<tag_hex>:<ciphertext_hex>} 密文格式。
  */
 @Service
@@ -110,7 +110,7 @@ public class CryptoService {
     }
 
     /**
-     * 解密由 {@link #encryptApiKey} 或旧版 TS Crypto 生成的 AES-256-GCM 密文。
+     * 解密由 {@link #encryptApiKey} 或历史十六进制格式生成的 AES-256-GCM 密文。
      */
     public String decryptApiKey(String ciphertext) {
         return decryptApiKey(ciphertext, this.configuredSecret);

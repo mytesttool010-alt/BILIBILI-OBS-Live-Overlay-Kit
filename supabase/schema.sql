@@ -5,7 +5,7 @@
 -- 1. 打开 Supabase Dashboard -> SQL Editor -> New Query
 -- 2. 全选复制本文件并点击 Run 执行
 -- 3. 所有表均强制开启 RLS（Row Level Security），严格校验 auth.uid() = user_id，
---    服务端 Next.js API Route 仅使用登录用户的 JWT，不依赖 service_role Key。
+--    Spring Boot 后端仅透传登录用户的 JWT，不依赖 service_role Key。
 -- ============================================================================
 
 create extension if not exists pgcrypto;

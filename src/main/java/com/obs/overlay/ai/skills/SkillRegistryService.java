@@ -28,9 +28,9 @@ import java.util.stream.Stream;
 /**
  * 动态热加载 Skills 注册表。
  *
- * <p>自动扫描 {@code skills/<skill-name>/SKILL.md}（兼容回退扫描 {@code ai-assistant/skills/<skill-name>/SKILL.md}），
+ * <p>自动扫描项目根目录 {@code skills/<skill-name>/SKILL.md}，
  * 使用 SnakeYAML 解析 YAML Frontmatter（name / description / triggers / recommendedTools）与 Markdown 指令正文，
- * 支持按需启用/禁用与运行时 {@link #rescan()} 实时热重载。
+ * 支持按需禁用过滤与运行时 {@link #rescan()} 实时热重载。
  */
 @Service
 public class SkillRegistryService {
@@ -140,14 +140,8 @@ public class SkillRegistryService {
         return meta;
     }
 
-    public List<SkillDefinition> getActiveSkills(Collection<String> enabledSkillIds, Collection<String> disabledSkillIds) {
+    public List<SkillDefinition> getActiveSkills(Collection<String> disabledSkillIds) {
         List<SkillDefinition> all = getAll();
-        if (enabledSkillIds != null) {
-            Set<String> allowed = new HashSet<>(enabledSkillIds);
-            return all.stream()
-                    .filter(s -> allowed.contains(s.id()) || allowed.contains(s.name()))
-                    .toList();
-        }
         if (disabledSkillIds != null && !disabledSkillIds.isEmpty()) {
             Set<String> blocked = new HashSet<>(disabledSkillIds);
             return all.stream()
@@ -157,13 +151,11 @@ public class SkillRegistryService {
         return all;
     }
 
-    public String buildSystemPromptSection(Collection<String> enabledSkillIds,
-                                           Collection<String> disabledSkillIds,
-                                           boolean freshScan) {
+    public String buildSystemPromptSection(Collection<String> disabledSkillIds, boolean freshScan) {
         if (freshScan) {
             rescan();
         }
-        List<SkillDefinition> active = getActiveSkills(enabledSkillIds, disabledSkillIds);
+        List<SkillDefinition> active = getActiveSkills(disabledSkillIds);
         if (active.isEmpty()) {
             return "";
         }
@@ -212,15 +204,7 @@ public class SkillRegistryService {
         if (explicitSkillsDir != null) {
             return explicitSkillsDir;
         }
-        Path rootSkills = Path.of("skills").toAbsolutePath().normalize();
-        if (Files.isDirectory(rootSkills)) {
-            return rootSkills;
-        }
-        Path legacySkills = Path.of("ai-assistant", "skills").toAbsolutePath().normalize();
-        if (Files.isDirectory(legacySkills)) {
-            return legacySkills;
-        }
-        return rootSkills;
+        return Path.of("skills").toAbsolutePath().normalize();
     }
 
     private static String stringOrDefault(Object val, String fallback) {

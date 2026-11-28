@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * 完整注册 14 个 OBS 业务工具（纯 Java 版本，替代原 TypeScript {@code tools/index.ts}）。
+ * 完整注册 14 个 OBS 业务工具。
  *
  * <p>每个工具包含：
  * <ul>

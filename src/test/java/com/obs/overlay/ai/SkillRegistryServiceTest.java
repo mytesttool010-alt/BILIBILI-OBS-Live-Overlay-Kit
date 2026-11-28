@@ -39,25 +39,26 @@ class SkillRegistryServiceTest {
     }
 
     @Test
-    @DisplayName("按 enabledSkillIds 与 disabledSkillIds 精准过滤并渲染 Dynamic Skills 提示词段落")
+    @DisplayName("按 disabledSkillIds 精准过滤并渲染 Dynamic Skills 提示词段落")
     void filtersSkillsAndBuildsPromptSection() {
         SkillRegistryService registry = new SkillRegistryService(Path.of("skills"));
 
-        // 仅启用 pk-host-director
-        String onlyPk = registry.buildSystemPromptSection(List.of("pk-host-director"), null, false);
-        assertTrue(onlyPk.contains("## 已挂载动态扩展技能（Dynamic Skills）"));
-        assertTrue(onlyPk.contains("pk-host-director"));
-        assertFalse(onlyPk.contains("danmaku-moderator"));
-        assertFalse(onlyPk.contains("obs-theme-stylist"));
+        // 不禁用任何技能时包含全部 3 个技能
+        String allSkills = registry.buildSystemPromptSection(null, false);
+        assertTrue(allSkills.contains("## 已挂载动态扩展技能（Dynamic Skills）"));
+        assertTrue(allSkills.contains("obs-theme-stylist"));
+        assertTrue(allSkills.contains("pk-host-director"));
+        assertTrue(allSkills.contains("danmaku-moderator"));
 
         // 禁用 obs-theme-stylist
-        String withoutStylist = registry.buildSystemPromptSection(null, List.of("obs-theme-stylist"), false);
+        String withoutStylist = registry.buildSystemPromptSection(List.of("obs-theme-stylist"), false);
         assertFalse(withoutStylist.contains("obs-theme-stylist"));
         assertTrue(withoutStylist.contains("pk-host-director"));
         assertTrue(withoutStylist.contains("danmaku-moderator"));
 
         // 全部禁用时返回空字符串
-        String none = registry.buildSystemPromptSection(List.of(), null, false);
+        String none = registry.buildSystemPromptSection(
+                List.of("obs-theme-stylist", "pk-host-director", "danmaku-moderator"), false);
         assertEquals("", none);
     }
 

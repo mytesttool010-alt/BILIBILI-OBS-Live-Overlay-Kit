@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * 运行时动态多供应商模型路由器（替代原 {@code pi-ai} 与 {@code model-provider.ts}）。
+ * 运行时动态多供应商模型路由器（基于 LangChain4j）。
  *
  * <p>严禁写死静态大模型 Bean：每次请求按当前用户的加密配置动态构建对应提供商的
  * {@link StreamingChatLanguageModel} 与 {@link ChatLanguageModel}，支持随时热切换提供商、

@@ -16,8 +16,8 @@ import java.util.Map;
 /**
  * 统一解析 AI 助手运行所需的 Supabase 与加密配置。
  *
- * <p>优先级：JVM System Property &gt; 操作系统环境变量 &gt; 根目录 {@code .env.local}/{@code .env} &gt;
- * 兼容旧目录 {@code ai-assistant/.env.local} &gt; {@code application.yml} 默认值。
+ * <p>优先级：JVM System Property &gt; 操作系统环境变量 &gt; 项目根目录 {@code .env.local}/{@code .env} &gt;
+ * {@code application.yml} 默认值。
  */
 @Component
 public class AiEnvLoader {
@@ -31,9 +31,7 @@ public class AiEnvLoader {
     public AiEnvLoader(AiProperties properties) {
         this(properties, List.of(
                 Path.of(".env.local"),
-                Path.of(".env"),
-                Path.of("ai-assistant", ".env.local"),
-                Path.of("ai-assistant", ".env")
+                Path.of(".env")
         ));
     }
 
@@ -45,7 +43,6 @@ public class AiEnvLoader {
     public String getSupabaseUrl() {
         return firstNonBlank(
                 readEnv("SUPABASE_URL"),
-                readEnv("NEXT_PUBLIC_SUPABASE_URL"),
                 properties.getSupabaseUrl()
         );
     }
@@ -53,7 +50,6 @@ public class AiEnvLoader {
     public String getSupabasePublishableKey() {
         return firstNonBlank(
                 readEnv("SUPABASE_PUBLISHABLE_KEY"),
-                readEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
                 properties.getSupabasePublishableKey()
         );
     }

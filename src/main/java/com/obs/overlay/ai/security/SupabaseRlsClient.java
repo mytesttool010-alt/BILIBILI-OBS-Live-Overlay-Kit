@@ -338,7 +338,7 @@ public class SupabaseRlsClient {
     private String requireSupabaseUrl() {
         String url = envLoader.getSupabaseUrl();
         if (url == null || url.isBlank()) {
-            throw new IllegalStateException("缺少 SUPABASE_URL / NEXT_PUBLIC_SUPABASE_URL 配置。");
+            throw new IllegalStateException("缺少 SUPABASE_URL 配置。");
         }
         return url.replaceAll("/+$", "");
     }
@@ -346,7 +346,7 @@ public class SupabaseRlsClient {
     private String requirePublishableKey() {
         String key = envLoader.getSupabasePublishableKey();
         if (key == null || key.isBlank()) {
-            throw new IllegalStateException("缺少 SUPABASE_PUBLISHABLE_KEY / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY 配置。");
+            throw new IllegalStateException("缺少 SUPABASE_PUBLISHABLE_KEY 配置。");
         }
         return key;
     }

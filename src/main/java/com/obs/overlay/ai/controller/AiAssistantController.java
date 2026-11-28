@@ -52,10 +52,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * 纯 Java AI 副驾驶全功能 REST 与 SSE 流式对话控制器。
  *
- * <p>同时映射 {@code /api/ai/**} 与兼容 3001 独立端口的 {@code /api/chat}、{@code /api/config}、
- * {@code /api/presets}、{@code /api/skills}、{@code /api/obs/health} 路由，确保 8080 内置与 3001 单挂双模式无缝互通。
+ * <p>统一暴露 {@code /api/ai/**} 接口，同时服务 {@code 8080} 内置面板与 {@code 3001} 独立单挂端口。
  */
 @RestController
+@RequestMapping("/api/ai")
 public class AiAssistantController {
 
     private static final Logger log = LoggerFactory.getLogger(AiAssistantController.class);
@@ -104,7 +104,7 @@ public class AiAssistantController {
 
     // ==================== 1. 公开前端初始化配置（不含任何服务端私密密钥） ====================
 
-    @GetMapping({"/api/ai/public-config", "/api/public-config"})
+    @GetMapping("/public-config")
     public Map<String, Object> publicConfig() {
         String supabaseUrl = envLoader.getSupabaseUrl();
         String publishableKey = envLoader.getSupabasePublishableKey();
@@ -121,7 +121,7 @@ public class AiAssistantController {
 
     // ==================== 2. OBS 健康检查与状态摘要 ====================
 
-    @GetMapping({"/api/ai/health", "/api/obs/health"})
+    @GetMapping("/health")
     public Map<String, Object> obsHealth(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @RequestParam(value = "obsUrl", required = false) String obsUrlParam) {
@@ -152,7 +152,7 @@ public class AiAssistantController {
 
     // ==================== 3. 动态 Skills 查询与热重载 ====================
 
-    @GetMapping({"/api/ai/skills", "/api/skills"})
+    @GetMapping("/skills")
     public Map<String, Object> listSkills() {
         List<SkillDefinition> skills = skillRegistryService.getAll();
         Map<String, Object> out = new LinkedHashMap<>();
@@ -161,7 +161,7 @@ public class AiAssistantController {
         return out;
     }
 
-    @PostMapping({"/api/ai/skills/rescan", "/api/skills/rescan"})
+    @PostMapping("/skills/rescan")
     public Map<String, Object> rescanSkills() {
         List<SkillDefinition> skills = skillRegistryService.rescan();
         Map<String, Object> out = new LinkedHashMap<>();
@@ -173,7 +173,7 @@ public class AiAssistantController {
 
     // ==================== 4. 个人模型配置与连通性探测 ====================
 
-    @GetMapping({"/api/ai/config", "/api/config"})
+    @GetMapping("/config")
     public Map<String, Object> getConfig(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
         AuthContext auth = authenticate(authorization);
@@ -191,7 +191,7 @@ public class AiAssistantController {
         return out;
     }
 
-    @RequestMapping(value = {"/api/ai/config", "/api/config"}, method = {RequestMethod.PUT, RequestMethod.POST})
+    @RequestMapping(value = "/config", method = {RequestMethod.PUT, RequestMethod.POST})
     public Map<String, Object> saveConfig(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @RequestBody(required = false) Map<String, Object> body) {
@@ -210,7 +210,7 @@ public class AiAssistantController {
         return out;
     }
 
-    @PostMapping({"/api/ai/config/test", "/api/config/test"})
+    @PostMapping("/config/test")
     public ConnectivityTestResult testModelConnectivity(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @RequestBody(required = false) Map<String, Object> body) {
@@ -238,7 +238,7 @@ public class AiAssistantController {
 
     // ==================== 5. Supabase 云端场景预设管理 ====================
 
-    @GetMapping({"/api/ai/presets", "/api/presets"})
+    @GetMapping("/presets")
     public Map<String, Object> listPresets(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
         AuthContext auth = authenticate(authorization);
@@ -246,7 +246,7 @@ public class AiAssistantController {
         return Map.of("presets", presets);
     }
 
-    @PostMapping({"/api/ai/presets", "/api/presets"})
+    @PostMapping("/presets")
     public Map<String, Object> savePreset(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @RequestBody(required = false) Map<String, Object> body) {
@@ -289,7 +289,7 @@ public class AiAssistantController {
         return out;
     }
 
-    @DeleteMapping({"/api/ai/presets", "/api/presets"})
+    @DeleteMapping("/presets")
     public Map<String, Object> deletePresetByQuery(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @RequestParam("id") String id) {
@@ -301,14 +301,14 @@ public class AiAssistantController {
         return Map.of("ok", true, "deletedId", id.trim());
     }
 
-    @DeleteMapping({"/api/ai/presets/{id}", "/api/presets/{id}"})
+    @DeleteMapping("/presets/{id}")
     public Map<String, Object> deletePresetByPath(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @PathVariable("id") String id) {
         return deletePresetByQuery(authorization, id);
     }
 
-    @PostMapping({"/api/ai/presets/apply", "/api/presets/apply"})
+    @PostMapping("/presets/apply")
     @SuppressWarnings("unchecked")
     public Map<String, Object> applyPreset(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
@@ -360,7 +360,7 @@ public class AiAssistantController {
 
     // ==================== 6. SSE 流式智能体对话与高风险审批恢复 ====================
 
-    @PostMapping({"/api/ai/chat", "/api/chat"})
+    @PostMapping("/chat")
     public ResponseEntity<SseEmitter> streamChat(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @RequestBody(required = false) Map<String, Object> body) {
@@ -376,7 +376,6 @@ public class AiAssistantController {
         Map<String, Object> payload = body == null ? Map.of() : body;
         ParsedChatInput parsed = parseChatInput(payload);
         String threadId = firstNonBlank(strOrNull(payload.get("threadId")), UUID.randomUUID().toString());
-        List<String> enabledSkillIds = toOptionalStringList(payload.get("enabledSkillIds"));
         List<String> disabledSkillIds = toOptionalStringList(payload.get("disabledSkillIds"));
 
         UserModelConfigInput modelConfig = new UserModelConfigInput(
@@ -396,7 +395,6 @@ public class AiAssistantController {
                 modelConfig,
                 parsed.userMessage(),
                 parsed.history(),
-                enabledSkillIds,
                 disabledSkillIds
         );
 
@@ -490,7 +488,7 @@ public class AiAssistantController {
                 .body(emitter);
     }
 
-    @PostMapping({"/api/ai/chat/approve", "/api/chat/approve"})
+    @PostMapping("/chat/approve")
     public ToolApprovalCoordinator.ApprovalResolutionResult resolveApproval(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
             @RequestBody(required = false) Map<String, Object> body) {

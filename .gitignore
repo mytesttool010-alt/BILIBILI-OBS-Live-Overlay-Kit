@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local AI runtime state & secrets
+.env
+.env.local
+data/ai-local-*.json

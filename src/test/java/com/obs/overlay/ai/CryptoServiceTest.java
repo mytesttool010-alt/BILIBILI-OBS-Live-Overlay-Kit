@@ -56,8 +56,8 @@ class CryptoServiceTest {
     }
 
     @Test
-    @DisplayName("向下兼容旧版 TypeScript enc:v1:<iv_hex>:<tag_hex>:<cipher_hex> 密文解密")
-    void decryptsLegacyHexFormatCompatibleWithTypeScript() throws Exception {
+    @DisplayName("向下兼容历史十六进制 enc:v1:<iv_hex>:<tag_hex>:<cipher_hex> 密文解密")
+    void decryptsLegacyHexFormatCiphertext() throws Exception {
         CryptoService crypto = new CryptoService(HEX_64_SECRET);
         String plaintext = "sk-deepseek-legacy-compat-key-8848";
 

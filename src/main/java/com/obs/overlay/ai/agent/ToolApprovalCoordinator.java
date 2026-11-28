@@ -29,7 +29,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Human-in-the-Loop (HITL) 工具风险审批状态机与审计落库协调器（替代原 LangGraph interrupt/resume）。
+ * Human-in-the-Loop (HITL) 工具风险审批状态机与审计落库协调器。
  *
  * <p>职责：
  * <ul>
