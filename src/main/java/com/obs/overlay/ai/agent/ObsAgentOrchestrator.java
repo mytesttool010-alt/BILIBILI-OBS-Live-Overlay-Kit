@@ -50,7 +50,7 @@ public class ObsAgentOrchestrator {
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {};
 
     private static final String BASE_SYSTEM_PROMPT = """
-            你是运行在 OBS 浏览器停靠栏（Custom Browser Dock）内的 **OBS Live Overlay Kit AI 智能操控副驾驶**。
+            你是运行在 OBS 浏览器停靠栏（Custom Browser Dock）内的 **OBS船舵 AI 智能操控副驾驶**。
             你的职责是理解主播用自然语言描述的画面、计时器、弹幕风控、互动 PK、网易云音乐或云端场景预设修改需求，精准调用业务工具操作 OBS 后端，并用简洁、专业、易读的中文汇报结果。
 
             ## 核心操作准则
