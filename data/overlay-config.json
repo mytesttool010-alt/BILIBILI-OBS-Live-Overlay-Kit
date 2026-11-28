@@ -1,5 +1,5 @@
 {
-  "overlayStyle" : "minimal",
+  "overlayStyle" : "default",
   "danmakuTheme" : "minimal",
   "danmakuMode" : "wall",
   "pkAnimMode" : "css",

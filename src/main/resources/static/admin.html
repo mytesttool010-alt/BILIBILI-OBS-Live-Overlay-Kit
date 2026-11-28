@@ -566,10 +566,10 @@
           <a id="link-ai-open" class="url-chip url-chip--link ai-open-link" href="http://localhost:3001" target="_blank" rel="noopener">新窗口 ↗</a>
         </div>
         <div class="inline-form">
-          <input id="input-ai-url" class="input" type="url" value="http://localhost:3001" placeholder="http://localhost:3001" aria-label="AI 助手服务地址">
+          <input id="input-ai-url" class="input" type="text" value="http://localhost:3001" placeholder="http://localhost:3001 或 /ai.html" aria-label="AI 助手服务地址">
           <button id="btn-ai-load" class="btn btn--primary btn--compact" type="button">加载</button>
         </div>
-        <div class="meta-line mt-8">可选服务：在 ai-assistant/ 运行 npm run dev 启动，不影响 Java 端独立使用。</div>
+        <div class="meta-line mt-8">内置纯 Java 双端口 AI 副驾驶：默认独立单挂端口 http://localhost:3001，或填写同源 /ai.html（端口不可用时自动回退）。</div>
         <iframe id="ai-assistant-iframe" class="ai-embed-frame mt-8" title="OBS AI 操控副驾驶" allow="clipboard-read; clipboard-write"></iframe>
       </div>
     </section>

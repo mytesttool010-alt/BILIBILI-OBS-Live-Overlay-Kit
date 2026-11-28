@@ -1,5 +1,15 @@
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
+
+ai:
+  standalone-port: ${AI_STANDALONE_PORT:3001}
+  # 是否要求 Supabase 邮箱登录：false = 本地免登录模式（加密存储在 data/）；true = Supabase 登录 + 云端 RLS
+  auth-required: ${AI_AUTH_REQUIRED:false}
+  supabase-url: ${SUPABASE_URL:${NEXT_PUBLIC_SUPABASE_URL:https://hcwqdelmtbysqexbcavh.supabase.co}}
+  supabase-publishable-key: ${SUPABASE_PUBLISHABLE_KEY:${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:}}
+  config-encryption-secret: ${CONFIG_ENCRYPTION_SECRET:}
+  default-obs-backend-url: ${OBS_BACKEND_URL:http://localhost:${server.port:8080}}
+  skills-dir: ${AI_SKILLS_DIR:}
 
 overlay:
   timer:

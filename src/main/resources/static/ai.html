@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OBS AI 智能操控副驾驶</title>
+  <link rel="stylesheet" href="/css/ai-assistant.css">
+</head>
+<body>
+  <div class="ai-app">
+    <!-- ==================== 顶部紧凑状态栏 ==================== -->
+    <header class="ai-topbar">
+      <div class="ai-topbar__row">
+        <div class="ai-brand">
+          <span class="ai-brand__dot" aria-hidden="true">✦</span>
+          <span class="ai-brand__title">OBS AI 副驾驶</span>
+          <button id="btn-model-badge" class="badge badge--model" type="button" title="点击配置个人模型">未配置模型</button>
+        </div>
+        <div class="ai-topbar__actions">
+          <button id="btn-obs-health" class="pill pill--obs" type="button" title="点击刷新 OBS 连接状态">
+            <span class="pill__dot"></span>
+            <span id="obs-health-text">检测中</span>
+          </button>
+          <button id="btn-auth-chip" class="btn btn--ghost btn--xs" type="button">登录</button>
+        </div>
+      </div>
+
+      <div class="ai-topbar__toolbar">
+        <button id="btn-open-settings" class="tool-btn" type="button">⚙ 模型设置</button>
+        <button id="btn-open-skills" class="tool-btn" type="button">⚡ Skills <span id="skills-count-badge" class="mini-count">0</span></button>
+        <button id="btn-open-presets" class="tool-btn" type="button">☁ 云端预设</button>
+        <button id="btn-new-chat" class="tool-btn tool-btn--icon" type="button" title="新建对话">＋</button>
+      </div>
+    </header>
+
+    <!-- ==================== 未登录 / 未配置引导条 ==================== -->
+    <div id="setup-banner" class="setup-banner is-hidden">
+      <span id="setup-banner-text">请先登录账号并配置模型 API Key。</span>
+      <button id="btn-setup-banner-action" class="btn btn--primary btn--xs" type="button">立即配置</button>
+    </div>
+
+    <!-- ==================== 主对话消息流 ==================== -->
+    <main id="chat-messages" class="chat-messages" aria-live="polite">
+      <section id="chat-welcome" class="welcome-card">
+        <div class="welcome-card__title">欢迎使用纯 Java OBS AI 智能操控副驾驶</div>
+        <p class="welcome-card__desc">
+          直接用自然语言控制 OBS 视觉主题、计时器、互动 PK、弹幕房管与网易云音乐挂件。低风险指令自动执行，高风险操作自动暂停并弹窗审批。
+        </p>
+        <div class="quick-chips">
+          <button class="quick-chip" data-prompt="帮我查看当前 OBS 全模块实时状态" type="button">查看 OBS 全模块状态</button>
+          <button class="quick-chip" data-prompt="把画面切换到极简风格，弹幕改为极简主题，并将数字时钟格式改为 HH:mm 隐藏秒针" type="button">极简模式 + 时钟隐藏秒针</button>
+          <button class="quick-chip" data-prompt="帮我开一局 5 分钟的猫猫 vs 狗狗互动 PK，差 15 票大胜，并启动 5 分钟倒计时" type="button">开 5 分钟猫猫 vs 狗狗 PK</button>
+          <button class="quick-chip" data-prompt="直播间有节奏，开启 5 级粉丝牌门槛、屏蔽“代练”和“广告”，3 秒内最多发 2 条，送礼物自动加 30 秒" type="button">房管控场 + 礼物加 30 秒</button>
+          <button class="quick-chip" data-prompt="切回赛博霓虹弹幕墙并扫描本地 assets/pk 目录看有哪些动画素材" type="button">霓虹主题 + 扫描 PK 素材</button>
+          <button class="quick-chip quick-chip--warn" data-prompt="清零当前 PK 比分" type="button">⚠ 测试高风险审批（清零 PK）</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== 底部输入框 ==================== -->
+    <footer class="chat-composer">
+      <form id="chat-form" class="composer-form">
+        <textarea id="chat-input" class="composer-input" rows="1" placeholder="输入自然语言指令，例如：切极简模式、开 5 分钟 PK...（Enter 发送）"></textarea>
+        <button id="btn-send" class="btn btn--primary composer-send" type="submit">发送</button>
+        <button id="btn-stop" class="btn btn--danger composer-send is-hidden" type="button">停止</button>
+      </form>
+    </footer>
+  </div>
+
+  <!-- ==================== 遮罩层 ==================== -->
+  <div id="drawer-backdrop" class="backdrop is-hidden"></div>
+
+  <!-- ==================== 抽屉 1：个人 API 与模型设置 ==================== -->
+  <aside id="drawer-settings" class="drawer is-hidden" aria-label="个人 API 与模型设置">
+    <div class="drawer__head">
+      <h2>⚙ 个人 API 与模型设置</h2>
+      <button class="drawer__close" data-close-drawer type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="drawer__body">
+      <div id="settings-account-row" class="account-strip">
+        <span id="settings-email" class="account-strip__email">未登录</span>
+        <button id="btn-logout" class="btn btn--ghost btn--xs is-hidden" type="button">退出登录</button>
+      </div>
+
+      <div class="section-label">快捷供应商模板（一键填充）</div>
+      <div class="preset-templates">
+        <button class="tpl-chip" data-tpl="openai" type="button">OpenAI</button>
+        <button class="tpl-chip" data-tpl="anthropic" type="button">Claude</button>
+        <button class="tpl-chip" data-tpl="google" type="button">Gemini</button>
+        <button class="tpl-chip" data-tpl="deepseek" type="button">DeepSeek</button>
+        <button class="tpl-chip" data-tpl="siliconflow" type="button">硅基流动</button>
+        <button class="tpl-chip" data-tpl="oneapi" type="button">OneAPI</button>
+        <button class="tpl-chip" data-tpl="ollama" type="button">本地 Ollama</button>
+      </div>
+
+      <label class="field mt-10">
+        <span class="field__label">模型提供商 (Provider)</span>
+        <select id="cfg-provider" class="input">
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="google">Google Gemini</option>
+          <option value="openai-compatible">OpenAI-Compatible (DeepSeek / 硅基流动 / OneAPI / Ollama)</option>
+        </select>
+      </label>
+
+      <label class="field mt-8">
+        <span class="field__label">Model ID</span>
+        <input id="cfg-model-id" class="input" type="text" placeholder="如 gpt-4o-mini / deepseek-chat / claude-3-5-sonnet-latest">
+      </label>
+
+      <label class="field mt-8">
+        <span class="field__label">Base URL <small id="cfg-baseurl-hint" class="muted">（官方默认可留空）</small></span>
+        <input id="cfg-base-url" class="input" type="url" placeholder="https://api.deepseek.com/v1 或 http://localhost:11434/v1">
+      </label>
+
+      <label class="field mt-8">
+        <span class="field__label">
+          API Key
+          <span id="cfg-key-hint" class="key-hint"></span>
+        </span>
+        <input id="cfg-api-key" class="input" type="password" autocomplete="off" placeholder="输入新的 API Key（留空保持已加密存储的 Key）">
+      </label>
+
+      <label class="field mt-8">
+        <span class="field__label">OBS 后端地址</span>
+        <input id="cfg-obs-url" class="input" type="url" value="http://localhost:8080" placeholder="http://localhost:8080">
+      </label>
+
+      <label class="switch-row mt-10">
+        <span>低风险操作自动生效（高风险仍强制弹窗审批）</span>
+        <input id="cfg-auto-approve" class="switch" type="checkbox" checked>
+      </label>
+
+      <label class="field mt-8">
+        <span class="field__label">自定义系统提示词（Custom System Prompt）</span>
+        <textarea id="cfg-custom-prompt" class="input input--textarea" rows="3" placeholder="可选：例如“我是二次元休闲主播，语气活泼简洁，默认优先开启极简模式”"></textarea>
+      </label>
+
+      <div id="cfg-test-result" class="probe-result is-hidden"></div>
+
+      <div class="btn-row btn-row--2 mt-10">
+        <button id="btn-test-conn" class="btn btn--secondary" type="button">⚡ 测试连通性</button>
+        <button id="btn-save-config" class="btn btn--primary" type="button">💾 保存配置</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-head">
+        <span class="section-label">最近 20 条操作审计日志</span>
+        <button id="btn-refresh-audit" class="btn btn--ghost btn--xs" type="button">↻ 刷新</button>
+      </div>
+      <div id="audit-log-list" class="audit-list">
+        <div class="empty-hint">暂无审计记录</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== 抽屉 2：动态 Skills 管理 ==================== -->
+  <aside id="drawer-skills" class="drawer is-hidden" aria-label="动态 Skills 技能管理">
+    <div class="drawer__head">
+      <h2>⚡ 动态 Skills 扩展技能</h2>
+      <button class="drawer__close" data-close-drawer type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="drawer__body">
+      <div class="section-head">
+        <span id="skills-dir-meta" class="muted mono-xs">skills/</span>
+        <button id="btn-rescan-skills" class="btn btn--secondary btn--xs" type="button">↻ 重新扫描 Skills</button>
+      </div>
+      <p class="drawer-tip">启用的技能会自动注入大模型系统提示词；修改本地 <code>SKILL.md</code> 后点击重新扫描即可热重载。</p>
+      <div id="skills-list" class="card-stack">
+        <div class="empty-hint">正在扫描本地技能...</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== 抽屉 3：Supabase 云端场景预设 ==================== -->
+  <aside id="drawer-presets" class="drawer is-hidden" aria-label="云端场景预设">
+    <div class="drawer__head">
+      <h2>☁ 云端场景预设</h2>
+      <button class="drawer__close" data-close-drawer type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="drawer__body">
+      <div class="subcard">
+        <div class="section-label">保存当前 OBS 配置快照（自动脱敏）</div>
+        <input id="preset-name-input" class="input mt-6" type="text" maxlength="80" placeholder="预设名称，如：极简FPS模式 / 周末PK局">
+        <input id="preset-desc-input" class="input mt-6" type="text" maxlength="300" placeholder="可选说明（如：极简视觉 + 5级牌防刷屏）">
+        <button id="btn-save-preset" class="btn btn--primary btn--block mt-8" type="button">＋ 采集并保存当前配置</button>
+      </div>
+
+      <div class="section-head mt-12">
+        <span class="section-label">我的云端预设</span>
+        <button id="btn-refresh-presets" class="btn btn--ghost btn--xs" type="button">↻ 刷新</button>
+      </div>
+      <div id="presets-list" class="card-stack">
+        <div class="empty-hint">登录后可管理个人云端预设</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== Supabase 登录 / 注册弹窗 ==================== -->
+  <div id="auth-modal" class="modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal__card">
+      <div class="modal__head">
+        <h2 id="auth-modal-title">登录 OBS AI 副驾驶</h2>
+        <button id="btn-close-auth" class="drawer__close" type="button" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab is-active" data-auth-mode="signin" type="button">邮箱登录</button>
+        <button class="auth-tab" data-auth-mode="signup" type="button">注册新账号</button>
+      </div>
+
+      <div id="auth-supabase-warning" class="alert alert--warn is-hidden"></div>
+
+      <form id="auth-form" class="mt-10">
+        <label class="field">
+          <span class="field__label">邮箱地址</span>
+          <input id="auth-email" class="input" type="email" required placeholder="streamer@example.com" autocomplete="email">
+        </label>
+        <label class="field mt-8">
+          <span class="field__label">密码（至少 6 位）</span>
+          <input id="auth-password" class="input" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password">
+        </label>
+        <div id="auth-feedback" class="alert is-hidden mt-8"></div>
+        <button id="btn-auth-submit" class="btn btn--primary btn--block mt-12" type="submit">登录</button>
+      </form>
+      <p class="auth-footnote">
+        使用 Supabase Auth + Postgres RLS 隔离您的个人加密 API Key、云端预设与审计日志。
+      </p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/js/ai-assistant.js"></script>
+</body>
+</html>

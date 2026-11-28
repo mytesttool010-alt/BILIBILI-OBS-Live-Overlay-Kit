@@ -1432,11 +1432,12 @@ function updateVotePreview() {
  * AI 助手标签页懒加载（支持自定义地址，不影响 Java 独立运行）
  * ============================================================================ */
 
+const AI_ASSISTANT_FALLBACK_URL = '/ai.html';
 let aiIframeLoaded = false;
 
 function normalizeAiAssistantUrl(raw) {
   const trimmed = String(raw || '').trim();
-  if (/^https?:\/\//i.test(trimmed)) {
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/')) {
     return trimmed;
   }
   return DEFAULT_AI_ASSISTANT_URL;
@@ -1452,13 +1453,40 @@ function getSavedAiAssistantUrl() {
   }
 }
 
-function loadAiAssistantIframe(forceReload = false) {
+async function probeAiAssistantUrl(url) {
+  if (url.startsWith('/')) {
+    return true;
+  }
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 1500);
+  try {
+    const resp = await fetch(`${url.replace(/\/+$/, '')}/api/ai/public-config`, {
+      method: 'GET',
+      cache: 'no-store',
+      signal: controller.signal
+    });
+    return resp.ok;
+  } catch (_) {
+    return false;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+async function loadAiAssistantIframe(forceReload = false) {
   const input = $('input-ai-url');
   const iframe = $('ai-assistant-iframe');
   const link = $('link-ai-open');
   if (!iframe) return;
 
-  const url = normalizeAiAssistantUrl(input ? input.value : getSavedAiAssistantUrl());
+  let url = normalizeAiAssistantUrl(input ? input.value : getSavedAiAssistantUrl());
+  if (!forceReload && url === DEFAULT_AI_ASSISTANT_URL) {
+    const reachable = await probeAiAssistantUrl(url);
+    if (!reachable) {
+      url = AI_ASSISTANT_FALLBACK_URL;
+      showToast('独立端口 3001 未启用，已自动回退同源 /ai.html');
+    }
+  }
   if (input) input.value = url;
   if (link) link.href = url;
   try {
