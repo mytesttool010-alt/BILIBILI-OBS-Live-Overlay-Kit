@@ -1,4 +1,6 @@
 
+# <img src="src/main/resources/static/assets/logo.svg" alt="OBS船舵 Logo" width="38" height="38" style="vertical-align:middle;border-radius:8px;"> OBS船舵
+
 基于 **Java 17 + Spring Boot 3.4 + LangChain4j + WebSocket + 原生 ES6 前端（零 Node.js / 零构建依赖）** 开发的 **OBS船舵（OBS 直播扩展挂件、可视化中控台与 AI 智能操控副驾驶）** 一体化系统。
 
 单条 Maven 命令即可同时启动 **四大实时直播浏览器源挂件**、**OBS 自定义停靠栏中控台（`admin.html`）** 与 **流式 Tool-Calling AI 副驾驶（`ai.html` / `3001` 独立端口）**。
