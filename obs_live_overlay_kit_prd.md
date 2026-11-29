@@ -1,4 +1,4 @@
-# OBS 直播扩展组件系统（Java + WebSocket + Web）项目开发说明书（PRD）
+# OBS船舵（Java + WebSocket + Web）项目开发说明书（PRD）
 
 ## 1. 项目概述与系统架构
 
@@ -250,7 +250,7 @@ Java 后台与 Web 前端采用统一的 JSON 格式，通过 WebSocket `ws://lo
 
 2. 打开 OBS 顶部菜单：**查看（View）→ 停靠窗口（Docks）→ 自定义浏览器 Dock（Custom Browser Docks）**。
 
-3. 窗口名称填入：`直播扩展控件中心`。
+3. 窗口名称填入：`OBS船舵`。
 
 4. URL 填入：`http://localhost:8080/admin.html`。
 

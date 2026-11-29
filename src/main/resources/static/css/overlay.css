@@ -1,5 +1,5 @@
 /* ============================================================================
- * OBS Live Overlay Kit — 主样式表（透明 OBS 浏览器源 + 四大挂件视觉）
+ * OBS船舵 — 主样式表（透明 OBS 浏览器源 + 四大挂件视觉）
  * ============================================================================ */
 
 :root {
@@ -369,6 +369,7 @@ html, body {
 
 .danmaku-item {
   position: relative;
+  flex-shrink: 0;
   display: flex;
   align-items: flex-start;
   gap: 10px;

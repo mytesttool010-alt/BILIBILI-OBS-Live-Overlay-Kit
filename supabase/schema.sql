@@ -1,5 +1,5 @@
 -- ============================================================================
--- OBS Live Overlay Kit — AI Assistant Supabase Schema & Strict RLS Policies
+-- OBS船舵 — AI Assistant Supabase Schema & Strict RLS Policies
 -- ============================================================================
 -- 使用方法：
 -- 1. 打开 Supabase Dashboard -> SQL Editor -> New Query
