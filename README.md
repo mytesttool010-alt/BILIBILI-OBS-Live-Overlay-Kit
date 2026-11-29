@@ -1,3 +1,4 @@
+# OBS船舵
 
 基于 **Java 17 + Spring Boot 3.4 + LangChain4j + WebSocket + 原生 ES6 前端（零 Node.js / 零构建依赖）** 开发的 **OBS船舵（OBS 直播扩展挂件、可视化中控台与 AI 智能操控副驾驶）** 一体化系统。
 
