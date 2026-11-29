@@ -22,8 +22,8 @@
   },
   "pkVoteConfig" : {
     "enabled" : true,
-    "preset" : "minimal",
-    "template" : "{username} +1 {keyword} {customText}",
+    "preset" : "standard",
+    "template" : "{username} 投给了 {keyword}！{sideText} {customText}",
     "customText" : "",
     "textA" : "投给了A挺好",
     "textB" : "投给了B挺好",
