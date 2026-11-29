@@ -11,8 +11,8 @@
     <groupId>com.obs</groupId>
     <artifactId>obs-live-overlay-kit</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>obs-live-overlay-kit</name>
-    <description>obs-live-overlay-kit</description>
+    <name>OBS船舵</name>
+    <description>OBS船舵 — OBS 直播扩展挂件、可视化中控台与 AI 智能操控副驾驶</description>
     <properties>
         <java.version>17</java.version>
         <langchain4j.version>0.36.2</langchain4j.version>

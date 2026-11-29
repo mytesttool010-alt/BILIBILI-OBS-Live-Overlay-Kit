@@ -1,5 +1,5 @@
 /**
- * OBS AI 智能操控副驾驶前端逻辑（纯原生 ES Module，零构建、零外部 CDN 依赖）
+ * OBS船舵 · AI 智能操控副驾驶前端逻辑（纯原生 ES Module，零构建、零外部 CDN 依赖）
  *
  * 同时兼容：
  * - 独立单挂端口：http://localhost:3001/

@@ -1,6 +1,5 @@
-# OBS Live Overlay Kit 1.3
 
-基于 **Java 17 + Spring Boot 3.4 + LangChain4j + WebSocket + 原生 ES6 前端（零 Node.js / 零构建依赖）** 开发的 **OBS 直播扩展挂件、可视化中控台与 AI 智能操控副驾驶** 一体化系统。
+基于 **Java 17 + Spring Boot 3.4 + LangChain4j + WebSocket + 原生 ES6 前端（零 Node.js / 零构建依赖）** 开发的 **OBS船舵（OBS 直播扩展挂件、可视化中控台与 AI 智能操控副驾驶）** 一体化系统。
 
 单条 Maven 命令即可同时启动 **四大实时直播浏览器源挂件**、**OBS 自定义停靠栏中控台（`admin.html`）** 与 **流式 Tool-Calling AI 副驾驶（`ai.html` / `3001` 独立端口）**。
 
@@ -118,8 +117,8 @@ java -jar target/obs-live-overlay-kit-0.0.1-SNAPSHOT.jar
 
 | 停靠窗口名称 | URL | 用途 |
 | --- | --- | --- |
-| `直播扩展控件中心` | `http://localhost:8080/admin.html` | 传统按钮中控台（含 `计时` / `弹幕` / `PK` / `音乐` / `联调` / `AI` 六大标签页） |
-| `OBS AI 智能副驾驶` | `http://localhost:3001/` 或 `http://localhost:8080/ai.html` | 独立停靠自然语言 AI 操控侧边栏（320px~460px 窄屏自适应） |
+| `OBS船舵` | `http://localhost:8080/admin.html` | 传统按钮中控台（含 `计时` / `弹幕` / `PK` / `音乐` / `联调` / `AI` 六大标签页） |
+| `OBS船舵 · AI 副驾驶` | `http://localhost:3001/` 或 `http://localhost:8080/ai.html` | 独立停靠自然语言 AI 操控侧边栏（320px~460px 窄屏自适应） |
 
 ---
 
